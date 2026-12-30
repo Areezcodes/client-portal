@@ -141,7 +141,7 @@ export default function HomePage() {
       <div className="space-y-2">
         {filteredLeads.length === 0 ? (
           <div className="rounded border p-4 text-sm opacity-80">
-            Koi matching lead nahi mila.
+            No matching lead found.
           </div>
         ) : (
           filteredLeads.map((lead) => (
