@@ -122,7 +122,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
           className="flex-1 rounded border bg-white p-2 text-black placeholder:text-gray-500"
-          placeholder="Search by name, phone, or note..."
+          placeholder="Search name, phone, note..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
