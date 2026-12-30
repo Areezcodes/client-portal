@@ -1,14 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { initialLeads, Lead, LeadStatus } from "@/data/leads";
+
+const STORAGE_KEY = "client_portal_leads_v1";
 
 export default function HomePage() {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
+  const [isLoaded, setIsLoaded] = useState(false);
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<LeadStatus>("New");
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Lead[];
+        if (Array.isArray(parsed)) {
+          setLeads(parsed);
+        }
+      }
+    } catch {
+      // Agar corrupt data ho to default leads hi rehne do
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+  }, [leads, isLoaded]);
 
   function handleAddLead(e: React.FormEvent) {
     e.preventDefault();
@@ -51,13 +76,13 @@ export default function HomePage() {
           onChange={(e) => setName(e.target.value)}
         />
         <input
-          className="rounded border bg-white p-2 text-black"
+          className="rounded border bg-white p-2 text-black placeholder:text-gray-500"
           placeholder="Phone"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
         <select
-          className="rounded border bg-white p-1 text-sm text-black"
+          className="rounded border bg-white p-2 text-black"
           value={status}
           onChange={(e) => setStatus(e.target.value as LeadStatus)}
         >
@@ -87,7 +112,7 @@ export default function HomePage() {
 
             <div className="flex items-center gap-2">
               <select
-                className="rounded border p-1 text-sm text-black"
+                className="rounded border bg-white p-1 text-sm text-black"
                 value={lead.status}
                 onChange={(e) => handleStatusChange(lead.id, e.target.value as LeadStatus)}
               >
