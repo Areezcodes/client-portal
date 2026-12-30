@@ -45,9 +45,9 @@ export default function HomePage() {
       const matchesStatus = statusFilter === "All" || lead.status === statusFilter;
       const matchesQuery =
         !q ||
-        lead.name.toLowerCase().includes(q) ||
-        lead.phone.toLowerCase().includes(q) ||
-        lead.note.toLowerCase().includes(q);
+        (lead.name ?? "").toLowerCase().includes(q) ||
+    (lead.phone ?? "").toLowerCase().includes(q) ||
+    (lead.note ?? "").toLowerCase().includes(q);
 
       return matchesStatus && matchesQuery;
     });
