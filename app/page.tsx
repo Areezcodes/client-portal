@@ -17,6 +17,12 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | LeadStatus>("All");
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editStatus, setEditStatus] = useState<LeadStatus>("New");
+  const [editNote, setEditNote] = useState("");
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -46,8 +52,8 @@ export default function HomePage() {
       const matchesQuery =
         !q ||
         (lead.name ?? "").toLowerCase().includes(q) ||
-    (lead.phone ?? "").toLowerCase().includes(q) ||
-    (lead.note ?? "").toLowerCase().includes(q);
+        (lead.phone ?? "").toLowerCase().includes(q) ||
+        (lead.note ?? "").toLowerCase().includes(q);
 
       return matchesStatus && matchesQuery;
     });
@@ -78,8 +84,42 @@ export default function HomePage() {
     );
   }
 
+  function startEditing(lead: Lead) {
+    setEditingId(lead.id);
+    setEditName(lead.name);
+    setEditPhone(lead.phone);
+    setEditStatus(lead.status);
+    setEditNote(lead.note);
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+  }
+
+  function handleSaveEdit(id: string) {
+    if (!editName.trim() || !editPhone.trim()) return;
+
+    setLeads((prev) =>
+      prev.map((lead) =>
+        lead.id === id
+          ? {
+              ...lead,
+              name: editName.trim(),
+              phone: editPhone.trim(),
+              status: editStatus,
+              note: editNote.trim(),
+            }
+          : lead
+      )
+    );
+    setEditingId(null);
+  }
+
   function handleDeleteLead(id: string) {
     setLeads((prev) => prev.filter((lead) => lead.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+    }
   }
 
   return (
@@ -120,12 +160,23 @@ export default function HomePage() {
       </form>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          className="flex-1 rounded border bg-white p-2 text-black placeholder:text-gray-500"
-          placeholder="Search name, phone, note..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <div className="flex flex-1 gap-2">
+          <input
+            className="flex-1 rounded border bg-white p-2 text-black placeholder:text-gray-500"
+            placeholder="Search name, phone, note..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="rounded border px-3 py-2 text-sm"
+            >
+              Clear
+            </button>
+          )}
+        </div>
         <select
           className="rounded border bg-white p-2 text-black"
           value={statusFilter}
@@ -141,35 +192,96 @@ export default function HomePage() {
       <div className="space-y-2">
         {filteredLeads.length === 0 ? (
           <div className="rounded border p-4 text-sm opacity-80">
-            No matching lead found.
+            Koi matching lead nahi mila.
           </div>
         ) : (
           filteredLeads.map((lead) => (
-            <div key={lead.id} className="flex items-start justify-between gap-4 rounded border p-3">
-              <div>
-                <div className="font-semibold">{lead.name} — {lead.status}</div>
-                <div className="text-sm opacity-80">{lead.phone}</div>
-                {lead.note && <div className="text-sm mt-1">{lead.note}</div>}
-              </div>
+            <div key={lead.id} className="rounded border p-3">
+              {editingId === lead.id ? (
+                <div className="grid gap-2">
+                  <input
+                    className="rounded border bg-white p-2 text-black"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Client Name"
+                  />
+                  <input
+                    className="rounded border bg-white p-2 text-black"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="Phone"
+                  />
+                  <select
+                    className="rounded border bg-white p-2 text-black"
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as LeadStatus)}
+                  >
+                    <option value="New">New</option>
+                    <option value="Contacted">Contacted</option>
+                    <option value="Won">Won</option>
+                  </select>
+                  <input
+                    className="rounded border bg-white p-2 text-black"
+                    value={editNote}
+                    onChange={(e) => setEditNote(e.target.value)}
+                    placeholder="Note"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveEdit(lead.id)}
+                      className="rounded bg-white px-3 py-1 text-sm font-medium text-black"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelEditing}
+                      className="rounded border px-3 py-1 text-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="font-semibold">
+                      {lead.name} — {lead.status}
+                    </div>
+                    <div className="text-sm opacity-80">{lead.phone}</div>
+                    {lead.note && <div className="text-sm mt-1">{lead.note}</div>}
+                  </div>
 
-              <div className="flex items-center gap-2">
-                <select
-                  className="rounded border bg-white p-1 text-sm text-black"
-                  value={lead.status}
-                  onChange={(e) => handleStatusChange(lead.id, e.target.value as LeadStatus)}
-                >
-                  <option value="New">New</option>
-                  <option value="Contacted">Contacted</option>
-                  <option value="Won">Won</option>
-                </select>
-                <button
-                  className="rounded border px-2 py-1 text-sm"
-                  onClick={() => handleDeleteLead(lead.id)}
-                  type="button"
-                >
-                  Delete
-                </button>
-              </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      className="rounded border bg-white p-1 text-sm text-black"
+                      value={lead.status}
+                      onChange={(e) =>
+                        handleStatusChange(lead.id, e.target.value as LeadStatus)
+                      }
+                    >
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="Won">Won</option>
+                    </select>
+                    <button
+                      className="rounded border px-2 py-1 text-sm"
+                      onClick={() => startEditing(lead)}
+                      type="button"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="rounded border px-2 py-1 text-sm"
+                      onClick={() => handleDeleteLead(lead.id)}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ))
         )}
