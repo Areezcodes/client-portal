@@ -59,6 +59,14 @@ export default function HomePage() {
     });
   }, [leads, searchQuery, statusFilter]);
 
+  const stats = useMemo(() => {
+    const total = leads.length;
+    const newCount = leads.filter((l) => l.status === "New").length;
+    const contactedCount = leads.filter((l) => l.status === "Contacted").length;
+    const wonCount = leads.filter((l) => l.status === "Won").length;
+    return { total, newCount, contactedCount, wonCount };
+  }, [leads]);
+
   function handleAddLead(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
@@ -125,6 +133,25 @@ export default function HomePage() {
   return (
     <main className="mx-auto max-w-2xl p-6 space-y-6">
       <h1 className="text-2xl font-bold">Client Lead Portal</h1>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded border p-3 text-center">
+          <div className="text-2xl font-bold">{stats.total}</div>
+          <div className="text-xs opacity-75">Total Leads</div>
+        </div>
+        <div className="rounded border p-3 text-center">
+          <div className="text-2xl font-bold">{stats.newCount}</div>
+          <div className="text-xs opacity-75">New</div>
+        </div>
+        <div className="rounded border p-3 text-center">
+          <div className="text-2xl font-bold">{stats.contactedCount}</div>
+          <div className="text-xs opacity-75">Contacted</div>
+        </div>
+        <div className="rounded border p-3 text-center">
+          <div className="text-2xl font-bold">{stats.wonCount}</div>
+          <div className="text-xs opacity-75">Won</div>
+        </div>
+      </div>
 
       <form onSubmit={handleAddLead} className="grid gap-3 rounded border p-4">
         <input
