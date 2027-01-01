@@ -239,7 +239,7 @@ export default function HomePage() {
         <div className="space-y-3">
           {filteredLeads.length === 0 ? (
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-center text-sm text-zinc-400">
-              Koi matching lead nahi mila.
+              No matching lead found.
             </div>
           ) : (
             filteredLeads.map((lead) => (
