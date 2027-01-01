@@ -5,6 +5,12 @@ import { initialLeads, Lead, LeadStatus } from "@/data/leads";
 
 const STORAGE_KEY = "client_portal_leads_v1";
 
+const STATUS_BADGE: Record<LeadStatus, string> = {
+  New: "border-sky-500/30 bg-sky-500/15 text-sky-300",
+  Contacted: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+  Won: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+};
+
 export default function HomePage() {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -33,7 +39,7 @@ export default function HomePage() {
         }
       }
     } catch {
-      // Agar corrupt data ho to default leads hi rehne do
+      // Corrupt JSON par app crash na ho
     } finally {
       setIsLoaded(true);
     }
@@ -131,188 +137,211 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6 space-y-6">
-      <h1 className="text-2xl font-bold">Client Lead Portal</h1>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Client Lead Portal
+          </h1>
+          <p className="text-sm text-zinc-400">
+            Track prospects, follow-up notes, and deal stages in one place.
+          </p>
+        </header>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded border p-3 text-center">
-          <div className="text-2xl font-bold">{stats.total}</div>
-          <div className="text-xs opacity-75">Total Leads</div>
-        </div>
-        <div className="rounded border p-3 text-center">
-          <div className="text-2xl font-bold">{stats.newCount}</div>
-          <div className="text-xs opacity-75">New</div>
-        </div>
-        <div className="rounded border p-3 text-center">
-          <div className="text-2xl font-bold">{stats.contactedCount}</div>
-          <div className="text-xs opacity-75">Contacted</div>
-        </div>
-        <div className="rounded border p-3 text-center">
-          <div className="text-2xl font-bold">{stats.wonCount}</div>
-          <div className="text-xs opacity-75">Won</div>
-        </div>
-      </div>
-
-      <form onSubmit={handleAddLead} className="grid gap-3 rounded border p-4">
-        <input
-          className="rounded border bg-white p-2 text-black placeholder:text-gray-500"
-          placeholder="Client Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          className="rounded border bg-white p-2 text-black placeholder:text-gray-500"
-          placeholder="Phone"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-        <select
-          className="rounded border bg-white p-2 text-black"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as LeadStatus)}
-        >
-          <option value="New">New</option>
-          <option value="Contacted">Contacted</option>
-          <option value="Won">Won</option>
-        </select>
-        <input
-          className="rounded border bg-white p-2 text-black placeholder:text-gray-500"
-          placeholder="Note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-        <button className="rounded bg-white px-4 py-2 font-medium text-black" type="submit">
-          Add Lead
-        </button>
-      </form>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="flex flex-1 gap-2">
-          <input
-            className="flex-1 rounded border bg-white p-2 text-black placeholder:text-gray-500"
-            placeholder="Search name, phone, note..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="rounded border px-3 py-2 text-sm"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-        <select
-          className="rounded border bg-white p-2 text-black"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as "All" | LeadStatus)}
-        >
-          <option value="All">All Statuses</option>
-          <option value="New">New</option>
-          <option value="Contacted">Contacted</option>
-          <option value="Won">Won</option>
-        </select>
-      </div>
-
-      <div className="space-y-2">
-        {filteredLeads.length === 0 ? (
-          <div className="rounded border p-4 text-sm opacity-80">
-            Koi matching lead nahi mila.
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Lead summary">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
+            <div className="text-2xl font-bold text-white">{stats.total}</div>
+            <div className="mt-1 text-xs text-zinc-400">Total Leads</div>
           </div>
-        ) : (
-          filteredLeads.map((lead) => (
-            <div key={lead.id} className="rounded border p-3">
-              {editingId === lead.id ? (
-                <div className="grid gap-2">
-                  <input
-                    className="rounded border bg-white p-2 text-black"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    placeholder="Client Name"
-                  />
-                  <input
-                    className="rounded border bg-white p-2 text-black"
-                    value={editPhone}
-                    onChange={(e) => setEditPhone(e.target.value)}
-                    placeholder="Phone"
-                  />
-                  <select
-                    className="rounded border bg-white p-2 text-black"
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value as LeadStatus)}
-                  >
-                    <option value="New">New</option>
-                    <option value="Contacted">Contacted</option>
-                    <option value="Won">Won</option>
-                  </select>
-                  <input
-                    className="rounded border bg-white p-2 text-black"
-                    value={editNote}
-                    onChange={(e) => setEditNote(e.target.value)}
-                    placeholder="Note"
-                  />
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSaveEdit(lead.id)}
-                      className="rounded bg-white px-3 py-1 text-sm font-medium text-black"
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cancelEditing}
-                      className="rounded border px-3 py-1 text-sm"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="font-semibold">
-                      {lead.name} — {lead.status}
-                    </div>
-                    <div className="text-sm opacity-80">{lead.phone}</div>
-                    {lead.note && <div className="text-sm mt-1">{lead.note}</div>}
-                  </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
+            <div className="text-2xl font-bold text-sky-300">{stats.newCount}</div>
+            <div className="mt-1 text-xs text-zinc-400">New</div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
+            <div className="text-2xl font-bold text-amber-300">{stats.contactedCount}</div>
+            <div className="mt-1 text-xs text-zinc-400">Contacted</div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4">
+            <div className="text-2xl font-bold text-emerald-300">{stats.wonCount}</div>
+            <div className="mt-1 text-xs text-zinc-400">Won</div>
+          </div>
+        </section>
 
-                  <div className="flex items-center gap-2">
+        <form
+          onSubmit={handleAddLead}
+          className="grid gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 sm:grid-cols-2"
+        >
+          <input
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+            placeholder="Client Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+            placeholder="Phone"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <select
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as LeadStatus)}
+          >
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Won">Won</option>
+          </select>
+          <input
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+            placeholder="Note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <button
+            className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 sm:col-span-2"
+            type="submit"
+          >
+            Add Lead
+          </button>
+        </form>
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-1 gap-2">
+            <input
+              className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+              placeholder="Search name, phone, note..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 transition hover:bg-zinc-800"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <select
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-zinc-400 focus:outline-none"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as "All" | LeadStatus)}
+          >
+            <option value="All">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Won">Won</option>
+          </select>
+        </div>
+
+        <div className="space-y-3">
+          {filteredLeads.length === 0 ? (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 text-center text-sm text-zinc-400">
+              Koi matching lead nahi mila.
+            </div>
+          ) : (
+            filteredLeads.map((lead) => (
+              <div
+                key={lead.id}
+                className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 transition hover:border-zinc-700"
+              >
+                {editingId === lead.id ? (
+                  <div className="grid gap-2.5">
+                    <input
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="Client Name"
+                    />
+                    <input
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+                      value={editPhone}
+                      onChange={(e) => setEditPhone(e.target.value)}
+                      placeholder="Phone"
+                    />
                     <select
-                      className="rounded border bg-white p-1 text-sm text-black"
-                      value={lead.status}
-                      onChange={(e) =>
-                        handleStatusChange(lead.id, e.target.value as LeadStatus)
-                      }
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value as LeadStatus)}
                     >
                       <option value="New">New</option>
                       <option value="Contacted">Contacted</option>
                       <option value="Won">Won</option>
                     </select>
-                    <button
-                      className="rounded border px-2 py-1 text-sm"
-                      onClick={() => startEditing(lead)}
-                      type="button"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="rounded border px-2 py-1 text-sm"
-                      onClick={() => handleDeleteLead(lead.id)}
-                      type="button"
-                    >
-                      Delete
-                    </button>
+                    <input
+                      className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+                      value={editNote}
+                      onChange={(e) => setEditNote(e.target.value)}
+                      placeholder="Note"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(lead.id)}
+                        className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={cancelEditing}
+                        className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-800"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
-    </main>
+                ) : (
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-white">{lead.name}</span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[lead.status]}`}
+                        >
+                          {lead.status}
+                        </span>
+                      </div>
+                      <div className="text-sm text-zinc-400">{lead.phone}</div>
+                      {lead.note && <div className="text-sm text-zinc-300">{lead.note}</div>}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm text-white"
+                        value={lead.status}
+                        onChange={(e) =>
+                          handleStatusChange(lead.id, e.target.value as LeadStatus)
+                        }
+                      >
+                        <option value="New">New</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Won">Won</option>
+                      </select>
+                      <button
+                        className="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 transition hover:bg-zinc-800"
+                        onClick={() => startEditing(lead)}
+                        type="button"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-sm text-rose-300 transition hover:bg-rose-500/20"
+                        onClick={() => handleDeleteLead(lead.id)}
+                        type="button"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
